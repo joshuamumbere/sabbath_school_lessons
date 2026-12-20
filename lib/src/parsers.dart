@@ -6,7 +6,8 @@ import 'models.dart';
 DateTime? parseDate(Object? value) {
   if (value is DateTime) return value;
   if (value is! String) return null;
-  final match = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})$').firstMatch(value.trim());
+  final match = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})$')
+      .firstMatch(value.trim());
   if (match == null) return null;
   return DateTime(
     int.parse(match.group(3)!),
@@ -28,7 +29,12 @@ Language parseLanguage(String code, Object? node) {
 Quarter parseQuarter(String language, String quarterId, Object? node) {
   final map = _asMap(node);
   final credits = _asList(map['credits'])
-      .map((e) => Credit(name: _str(_asMap(e)['name']), value: _str(_asMap(e)['value'])))
+      .map(
+        (e) => Credit(
+          name: _str(_asMap(e)['name']),
+          value: _str(_asMap(e)['value']),
+        ),
+      )
       .toList();
 
   return Quarter(
@@ -48,7 +54,12 @@ Quarter parseQuarter(String language, String quarterId, Object? node) {
 }
 
 /// Parses a lesson's `info.yml`.
-Lesson parseLesson(String language, String quarterId, int number, Object? node) {
+Lesson parseLesson(
+  String language,
+  String quarterId,
+  int number,
+  Object? node,
+) {
   final map = _asMap(node);
   return Lesson(
     language: language,
@@ -72,7 +83,11 @@ List<MediaItem> parseMedia(String kind, Object? node) {
     final clips = _asList(group['tracks'] ?? group['clips']);
     if (clips.isEmpty) {
       // Direct clip entry (e.g. pdf.yml), the group itself is the clip.
-      final item = _parseClip(kind, group, _optionalStr(group['artist'] ?? group['title']));
+      final item = _parseClip(
+        kind,
+        group,
+        _optionalStr(group['artist'] ?? group['title']),
+      );
       if (item != null) items.add(item);
       continue;
     }
@@ -120,7 +135,8 @@ DayContent parseDayMarkdown(
       final frontMatter = trimmed.substring(3, end);
       for (final line in frontMatter.split('\n')) {
         final titleMatch = RegExp(r'^title:\s*(.+)$').firstMatch(line.trim());
-        if (titleMatch != null) title = titleMatch.group(1)!.trim().replaceAll('"', '');
+        if (titleMatch != null)
+          title = titleMatch.group(1)!.trim().replaceAll('"', '');
         final dateMatch = RegExp(r'^date:\s*(.+)$').firstMatch(line.trim());
         if (dateMatch != null) date = parseDate(dateMatch.group(1));
       }

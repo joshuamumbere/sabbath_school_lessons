@@ -9,14 +9,18 @@ Future<void> main() async {
 
   // 1. Languages: should be one raw fetch of index/languages.json (no API).
   final languages = await c.listLanguages();
-  print('languages: ${languages.length}, requests so far: ${requests.length} '
-      '(api: ${tracked.apiRequests})');
+  print(
+    'languages: ${languages.length}, requests so far: ${requests.length} '
+    '(api: ${tracked.apiRequests})',
+  );
 
   // 2. Quarters + all lesson titles: one more raw fetch of index/en.json.
   final quarters = await c.listQuarterIds('en');
   final lessons = await c.quarterLessons('en', '2026-01');
-  print('en quarters: ${quarters.length}, lessons in 2026-01: ${lessons.length}, '
-      'requests so far: ${requests.length} (api: ${tracked.apiRequests})');
+  print(
+    'en quarters: ${quarters.length}, lessons in 2026-01: ${lessons.length}, '
+    'requests so far: ${requests.length} (api: ${tracked.apiRequests})',
+  );
   print('lesson 1: ${lessons.first.title}');
 
   // 3. Repeat reads: must be fully cached, zero new requests.

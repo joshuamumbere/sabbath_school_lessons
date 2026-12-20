@@ -42,9 +42,14 @@ Future<void> main(List<String> args) async {
   outDir.createSync(recursive: true);
 
   final languageCodes =
-      src.listSync().whereType<Directory>().map((d) => d.path.split('/').last).where((name) {
-    return !name.startsWith('.') && !name.startsWith('_');
-  }).toList()
+      src
+          .listSync()
+          .whereType<Directory>()
+          .map((d) => d.path.split('/').last)
+          .where((name) {
+            return !name.startsWith('.') && !name.startsWith('_');
+          })
+          .toList()
         ..sort();
 
   var quartersWritten = 0;
@@ -70,17 +75,20 @@ Future<void> main(List<String> args) async {
       final info = _asMap(loadYaml(infoYml.readAsStringSync()));
 
       final lessonsOut = <Map<String, Object?>>[];
-      final lessonDirs = entity
-          .listSync()
-          .whereType<Directory>()
-          .map((d) => d.path.split('/').last)
-          .where((n) => _lessonPattern.hasMatch(n))
-          .map((n) => int.parse(n))
-          .where((n) => n >= 1 && n <= 13)
-          .toList()
-        ..sort();
+      final lessonDirs =
+          entity
+              .listSync()
+              .whereType<Directory>()
+              .map((d) => d.path.split('/').last)
+              .where((n) => _lessonPattern.hasMatch(n))
+              .map((n) => int.parse(n))
+              .where((n) => n >= 1 && n <= 13)
+              .toList()
+            ..sort();
       for (final number in lessonDirs) {
-        final lessonInfoFile = File('${entity.path}/${number.toString().padLeft(2, '0')}/info.yml');
+        final lessonInfoFile = File(
+          '${entity.path}/${number.toString().padLeft(2, '0')}/info.yml',
+        );
         if (!lessonInfoFile.existsSync()) continue;
         final lessonInfo = _asMap(loadYaml(lessonInfoFile.readAsStringSync()));
         lessonsOut.add({
@@ -117,16 +125,18 @@ Future<void> main(List<String> args) async {
   File('${outDir.path}/languages.json')
       .writeAsStringSync(jsonEncode({'languages': languagesOut}));
 
-  final totalSize = outDir
-      .listSync()
-      .whereType<File>()
-      .fold<int>(0, (sum, f) => sum + f.lengthSync());
+  final totalSize = outDir.listSync().whereType<File>().fold<int>(
+    0,
+    (sum, f) => sum + f.lengthSync(),
+  );
 
-  stdout.writeln('Generated index for ${languagesOut.length} languages, '
-      '$quartersWritten quarters, ${(totalSize / 1024 / 1024).toStringAsFixed(1)} MB total');
+  stdout.writeln(
+    'Generated index for ${languagesOut.length} languages, '
+    '$quartersWritten quarters, ${(totalSize / 1024 / 1024).toStringAsFixed(1)} MB total',
+  );
 }
 
-Map<dynamic, dynamic> _asMap(Object? node) =>
-    node is Map ? node : const {};
+Map<dynamic, dynamic> _asMap(Object? node) => node is Map ? node : const {};
 
-List<Object?> _asList(Object? node) => node is YamlList ? node : (node is List ? node : const []);
+List<Object?> _asList(Object? node) =>
+    node is YamlList ? node : (node is List ? node : const []);

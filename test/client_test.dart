@@ -5,34 +5,40 @@ import 'package:sabbath_school_lessons/sabbath_school_lessons.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('listLanguages reads the committed index with zero API requests', () async {
-    final fake = _FakeClient();
-    final client = _client(fake);
+  test(
+    'listLanguages reads the committed index with zero API requests',
+    () async {
+      final fake = _FakeClient();
+      final client = _client(fake);
 
-    final languages = await client.listLanguages();
+      final languages = await client.listLanguages();
 
-    expect(languages, ['en', 'pt']);
-    expect(fake.apiRequests, 0);
-    client.close();
-  });
+      expect(languages, ['en', 'pt']);
+      expect(fake.apiRequests, 0);
+      client.close();
+    },
+  );
 
-  test('quarter and quarterLessons come from the language index only', () async {
-    final fake = _FakeClient();
-    final client = _client(fake);
+  test(
+    'quarter and quarterLessons come from the language index only',
+    () async {
+      final fake = _FakeClient();
+      final client = _client(fake);
 
-    final quarter = await client.quarter('en', '2026-01');
-    final lessons = await client.quarterLessons('en', '2026-01');
+      final quarter = await client.quarter('en', '2026-01');
+      final lessons = await client.quarterLessons('en', '2026-01');
 
-    expect(quarter.id, '2026-01');
-    expect(quarter.title, 'Uniting Heaven and Earth');
-    expect(quarter.startDate, DateTime(2025, 12, 27));
-    expect(quarter.lessonNumbers, [1, 2]);
-    expect(lessons, hasLength(2));
-    expect(lessons.first.title, 'Lesson 1 title');
-    // Exactly one request total: the CDN-cached index fetch.
-    expect(fake.requests, hasLength(1));
-    client.close();
-  });
+      expect(quarter.id, '2026-01');
+      expect(quarter.title, 'Uniting Heaven and Earth');
+      expect(quarter.startDate, DateTime(2025, 12, 27));
+      expect(quarter.lessonNumbers, [1, 2]);
+      expect(lessons, hasLength(2));
+      expect(lessons.first.title, 'Lesson 1 title');
+      // Exactly one request total: the CDN-cached index fetch.
+      expect(fake.requests, hasLength(1));
+      client.close();
+    },
+  );
 
   test('repeated calls within the TTL make no further requests', () async {
     final fake = _FakeClient();
@@ -47,19 +53,28 @@ void main() {
     client.close();
   });
 
-  test('expired entries are revalidated with a 304, not re-downloaded', () async {
-    final fake = _FakeClient();
-    final client = _client(fake, indexTtl: Duration.zero);
+  test(
+    'expired entries are revalidated with a 304, not re-downloaded',
+    () async {
+      final fake = _FakeClient();
+      final client = _client(fake, indexTtl: Duration.zero);
 
-    final first = await client.listLanguages();
-    final afterFirst = fake.requests.length;
-    final second = await client.listLanguages();
+      final first = await client.listLanguages();
+      final afterFirst = fake.requests.length;
+      final second = await client.listLanguages();
 
-    expect(first, second);
-    expect(fake.requests.length, greaterThan(afterFirst)); // a revalidation happened
-    expect(fake.revalidations304, greaterThan(0)); // and it was answered with 304
-    client.close();
-  });
+      expect(first, second);
+      expect(
+        fake.requests.length,
+        greaterThan(afterFirst),
+      ); // a revalidation happened
+      expect(
+        fake.revalidations304,
+        greaterThan(0),
+      ); // and it was answered with 304
+      client.close();
+    },
+  );
 
   test('falls back to the Contents API when the index is missing', () async {
     final fake = _FakeClient(serveIndex: false);
@@ -109,27 +124,41 @@ void main() {
     client.close();
   });
 
-  test('feature returns null for missing files and text when present', () async {
-    final client = _client(_FakeClient());
+  test(
+    'feature returns null for missing files and text when present',
+    () async {
+      final client = _client(_FakeClient());
 
-    expect(await client.feature('en', '2026-01', 1, 'teacher-comments'), 'Teacher comments.');
-    expect(await client.feature('en', '2026-01', 1, 'missing'), isNull);
-    client.close();
-  });
+      expect(
+        await client.feature('en', '2026-01', 1, 'teacher-comments'),
+        'Teacher comments.',
+      );
+      expect(await client.feature('en', '2026-01', 1, 'missing'), isNull);
+      client.close();
+    },
+  );
 
-  test('audio filters by lesson and day, matching both manifest shapes', () async {
-    final client = _client(_FakeClient());
+  test(
+    'audio filters by lesson and day, matching both manifest shapes',
+    () async {
+      final client = _client(_FakeClient());
 
-    final all = await client.audio('en', '2026-01');
-    final lesson1 = await client.audio('en', '2026-01', lesson: 1);
-    final lesson1Day1 = await client.audio('en', '2026-01', lesson: 1, day: 1);
+      final all = await client.audio('en', '2026-01');
+      final lesson1 = await client.audio('en', '2026-01', lesson: 1);
+      final lesson1Day1 = await client.audio(
+        'en',
+        '2026-01',
+        lesson: 1,
+        day: 1,
+      );
 
-    expect(all, hasLength(4));
-    expect(lesson1, hasLength(3)); // per-lesson target + per-day targets
-    expect(lesson1Day1, hasLength(1));
-    expect(lesson1Day1.every((i) => i.target == 'en/2026-01/01/01'), isTrue);
-    client.close();
-  });
+      expect(all, hasLength(4));
+      expect(lesson1, hasLength(3)); // per-lesson target + per-day targets
+      expect(lesson1Day1, hasLength(1));
+      expect(lesson1Day1.every((i) => i.target == 'en/2026-01/01/01'), isTrue);
+      client.close();
+    },
+  );
 
   test('language resolves name from the index', () async {
     final client = _client(_FakeClient());
@@ -140,27 +169,37 @@ void main() {
     client.close();
   });
 
-  test('throws SabbathSchoolApiException on 404 for a missing quarter', () async {
-    final client = _client(_FakeClient());
+  test(
+    'throws SabbathSchoolApiException on 404 for a missing quarter',
+    () async {
+      final client = _client(_FakeClient());
 
-    await expectLater(client.quarter('en', '9999-99'),
-        throwsA(isA<SabbathSchoolApiException>().having((e) => e.statusCode, 'statusCode', 404)));
-    client.close();
-  });
+      await expectLater(
+        client.quarter('en', '9999-99'),
+        throwsA(
+          isA<SabbathSchoolApiException>().having(
+            (e) => e.statusCode,
+            'statusCode',
+            404,
+          ),
+        ),
+      );
+      client.close();
+    },
+  );
 }
 
 /// Builds a client against a fake transport serving realistic fixtures.
 SabbathSchoolClient _client(
   _FakeClient fake, {
   Duration indexTtl = const Duration(hours: 12),
-}) =>
-    SabbathSchoolClient(
-      owner: 'o',
-      repo: 'r',
-      branch: 'main',
-      indexTtl: indexTtl,
-      httpClient: fake,
-    );
+}) => SabbathSchoolClient(
+  owner: 'o',
+  repo: 'r',
+  branch: 'main',
+  indexTtl: indexTtl,
+  httpClient: fake,
+);
 
 class _FakeClient extends http.BaseClient {
   _FakeClient({this.serveIndex = true});
@@ -183,8 +222,10 @@ class _FakeClient extends http.BaseClient {
     }
 
     // Committed index files.
-    if (serveIndex && url.endsWith('/index/languages.json')) return _json(_languagesJson);
-    if (serveIndex && url.endsWith('/index/en.json')) return _json(_enIndexJson);
+    if (serveIndex && url.endsWith('/index/languages.json'))
+      return _json(_languagesJson);
+    if (serveIndex && url.endsWith('/index/en.json'))
+      return _json(_enIndexJson);
 
     // Contents API directory listings (fallback path).
     if (url.contains('api.github.com/repos/o/r/contents/src?ref=main')) {
@@ -211,7 +252,8 @@ class _FakeClient extends http.BaseClient {
     }
 
     // Raw file contents.
-    if (url.endsWith('/src/en/2026-01/info.yml')) return _text(_quarterInfoYaml);
+    if (url.endsWith('/src/en/2026-01/info.yml'))
+      return _text(_quarterInfoYaml);
     if (RegExp(r'/src/en/2026-01/\d+/info\.yml$').hasMatch(url)) {
       final n = RegExp(r'/(\d+)/info').firstMatch(url)!.group(1)!;
       return _text(_lessonInfoTemplate.replaceAll('@n', n));
@@ -221,26 +263,27 @@ class _FakeClient extends http.BaseClient {
       return _text('Teacher comments.');
     }
     if (url.endsWith('/src/en/2026-01/audio.yml')) return _text(_audioYaml);
-    if (url.endsWith('/src/en/info.yml')) return _text('name: "English"\ncode: "en"\n');
+    if (url.endsWith('/src/en/info.yml'))
+      return _text('name: "English"\ncode: "en"\n');
 
     return _text('not found', statusCode: 404);
   }
 }
 
-http.StreamedResponse _json(Object? body) =>
-    _text(body is String ? body : jsonEncode(body),
-        headers: {'content-type': 'application/json'});
+http.StreamedResponse _json(Object? body) => _text(
+  body is String ? body : jsonEncode(body),
+  headers: {'content-type': 'application/json'},
+);
 
 http.StreamedResponse _text(
   String body, {
   int statusCode = 200,
   Map<String, String> headers = const {},
-}) =>
-    http.StreamedResponse(
-      Stream.value(utf8.encode(body)),
-      statusCode,
-      headers: {...headers, 'etag': '"v1"'},
-    );
+}) => http.StreamedResponse(
+  Stream.value(utf8.encode(body)),
+  statusCode,
+  headers: {...headers, 'etag': '"v1"'},
+);
 
 const _languagesJson = '''
 {"languages": [

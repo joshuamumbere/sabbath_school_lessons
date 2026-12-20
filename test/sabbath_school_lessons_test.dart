@@ -13,10 +13,7 @@ void main() {
       'https://raw.githubusercontent.com/joshuamumbere/sabbath-school-lessons/'
       'stage/src/en/2026-01/info.yml',
     );
-    expect(
-      client.apiUri('src/en').queryParameters['ref'],
-      'stage',
-    );
+    expect(client.apiUri('src/en').queryParameters['ref'], 'stage');
   });
 
   test('custom client configuration is respected', () {

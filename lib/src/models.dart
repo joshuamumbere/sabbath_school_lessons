@@ -13,7 +13,8 @@ class Language {
   final String? name;
 
   @override
-  String toString() => name == null ? 'Language($code)' : 'Language($code, $name)';
+  String toString() =>
+      name == null ? 'Language($code)' : 'Language($code, $name)';
 }
 
 /// A contributor credit from a quarter's `info.yml`.
@@ -151,7 +152,8 @@ class DayContent {
   final String markdown;
 
   @override
-  String toString() => 'DayContent($language/$quarterId/$lessonNumber/$day, $title)';
+  String toString() =>
+      'DayContent($language/$quarterId/$lessonNumber/$day, $title)';
 }
 
 /// An audio track, PDF document, or video clip entry from the media manifests.

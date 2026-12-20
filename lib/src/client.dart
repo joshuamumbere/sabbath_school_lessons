@@ -59,8 +59,8 @@ class SabbathSchoolClient {
     CacheStore? cacheStore,
     this.indexTtl = const Duration(hours: 12),
     this.contentTtl = const Duration(hours: 24),
-  })  : _httpClient = httpClient ?? http.Client(),
-        _cache = _CacheManager(cacheStore ?? MemoryCacheStore());
+  }) : _httpClient = httpClient ?? http.Client(),
+       _cache = _CacheManager(cacheStore ?? MemoryCacheStore());
 
   /// GitHub owner (user or organization) of the content repository.
   final String owner;
@@ -112,7 +112,10 @@ class SabbathSchoolClient {
       final name = index[code];
       return name == null ? null : Language(code: code, name: name);
     }
-    final yaml = await _tryRawYaml(_contentPath('$code/info.yml'), ttl: contentTtl);
+    final yaml = await _tryRawYaml(
+      _contentPath('$code/info.yml'),
+      ttl: contentTtl,
+    );
     if (yaml == null) return null;
     return parseLanguage(code, yaml);
   }
@@ -131,8 +134,9 @@ class SabbathSchoolClient {
       return [for (final q in index['quarters'] as List) q['id'] as String];
     }
     final entries = await _listDirs('src/$language');
-    final quarters = entries.where((e) => RegExp(r'^\d{4}-\d{2}').hasMatch(e)).toList()
-      ..sort();
+    final quarters =
+        entries.where((e) => RegExp(r'^\d{4}-\d{2}').hasMatch(e)).toList()
+          ..sort();
     return quarters;
   }
 
@@ -147,9 +151,10 @@ class SabbathSchoolClient {
   Future<Quarter> quarter(String language, String quarterId) async {
     final index = await _languageIndex(language);
     if (index != null) {
-      final entry = (index['quarters'] as List)
-          .cast<Map>()
-          .firstWhere((q) => q['id'] == quarterId, orElse: () => const {});
+      final entry = (index['quarters'] as List).cast<Map>().firstWhere(
+        (q) => q['id'] == quarterId,
+        orElse: () => const {},
+      );
       if (entry.isNotEmpty) return _quarterFromIndex(language, entry);
     }
     final yaml = await _rawYaml(_contentPath('$language/$quarterId/info.yml'));
@@ -171,18 +176,24 @@ class SabbathSchoolClient {
   ) async {
     final index = await _languageIndex(language);
     if (index != null) {
-      final quarterEntry = (index['quarters'] as List)
-          .cast<Map>()
-          .firstWhere((q) => q['id'] == quarterId, orElse: () => const {});
+      final quarterEntry = (index['quarters'] as List).cast<Map>().firstWhere(
+        (q) => q['id'] == quarterId,
+        orElse: () => const {},
+      );
       if (quarterEntry.isNotEmpty) {
         final lessonEntry = (quarterEntry['lessons'] as List)
             .cast<Map>()
-            .firstWhere((l) => l['number'] == lessonNumber, orElse: () => const {});
-        if (lessonEntry.isNotEmpty) return _lessonFromIndex(language, quarterId, lessonEntry);
+            .firstWhere(
+              (l) => l['number'] == lessonNumber,
+              orElse: () => const {},
+            );
+        if (lessonEntry.isNotEmpty)
+          return _lessonFromIndex(language, quarterId, lessonEntry);
       }
     }
-    final yaml =
-        await _rawYaml(_contentPath('$language/$quarterId/${_lessonDir(lessonNumber)}/info.yml'));
+    final yaml = await _rawYaml(
+      _contentPath('$language/$quarterId/${_lessonDir(lessonNumber)}/info.yml'),
+    );
     return parseLesson(language, quarterId, lessonNumber, yaml);
   }
 
@@ -199,11 +210,15 @@ class SabbathSchoolClient {
     final index = await _languageIndex(language);
     List<Map> lessonEntries;
     if (index != null) {
-      final quarterEntry = (index['quarters'] as List)
-          .cast<Map>()
-          .firstWhere((q) => q['id'] == quarterId, orElse: () => const {});
+      final quarterEntry = (index['quarters'] as List).cast<Map>().firstWhere(
+        (q) => q['id'] == quarterId,
+        orElse: () => const {},
+      );
       if (quarterEntry.isEmpty) {
-        throw SabbathSchoolApiException(404, 'Quarter $quarterId not found in index');
+        throw SabbathSchoolApiException(
+          404,
+          'Quarter $quarterId not found in index',
+        );
       }
       lessonEntries = (quarterEntry['lessons'] as List).cast<Map>();
     } else {
@@ -214,10 +229,12 @@ class SabbathSchoolClient {
             'title': lesson.title,
             'start_date': _formatDate(lesson.startDate),
             'end_date': _formatDate(lesson.endDate),
-          }
+          },
       ];
     }
-    final wanted = limit == null ? lessonEntries : lessonEntries.take(limit).toList();
+    final wanted = limit == null
+        ? lessonEntries
+        : lessonEntries.take(limit).toList();
     return [
       for (final entry in wanted) _lessonFromIndex(language, quarterId, entry),
     ];
@@ -225,7 +242,10 @@ class SabbathSchoolClient {
 
   /// Loads the quarterly introduction (`introduction.md`).
   Future<String> quarterIntroduction(String language, String quarterId) =>
-      _rawText(_contentPath('$language/$quarterId/introduction.md'), ttl: contentTtl);
+      _rawText(
+        _contentPath('$language/$quarterId/introduction.md'),
+        ttl: contentTtl,
+      );
 
   /// Loads one daily reading (`day` is `1..7`).
   Future<DayContent> day(
@@ -235,7 +255,9 @@ class SabbathSchoolClient {
     int day,
   ) async {
     final text = await _rawText(
-      _contentPath('$language/$quarterId/${_lessonDir(lessonNumber)}/${_lessonDir(day)}.md'),
+      _contentPath(
+        '$language/$quarterId/${_lessonDir(lessonNumber)}/${_lessonDir(day)}.md',
+      ),
       ttl: contentTtl,
     );
     return parseDayMarkdown(language, quarterId, lessonNumber, day, text);
@@ -251,7 +273,9 @@ class SabbathSchoolClient {
     String featureName,
   ) async {
     return _tryRawText(
-      _contentPath('$language/$quarterId/${_lessonDir(lessonNumber)}/$featureName.md'),
+      _contentPath(
+        '$language/$quarterId/${_lessonDir(lessonNumber)}/$featureName.md',
+      ),
       ttl: contentTtl,
     );
   }
@@ -270,24 +294,21 @@ class SabbathSchoolClient {
     String quarterId, {
     int? lesson,
     int? day,
-  }) =>
-      _media('audio', language, quarterId, lesson, day);
+  }) => _media('audio', language, quarterId, lesson, day);
 
   /// Loads PDF documents for a quarter, optionally filtered to one lesson.
   Future<List<MediaItem>> pdf(
     String language,
     String quarterId, {
     int? lesson,
-  }) =>
-      _media('pdf', language, quarterId, lesson, null);
+  }) => _media('pdf', language, quarterId, lesson, null);
 
   /// Loads video clips for a quarter, optionally filtered to one lesson.
   Future<List<MediaItem>> video(
     String language,
     String quarterId, {
     int? lesson,
-  }) =>
-      _media('video', language, quarterId, lesson, null);
+  }) => _media('video', language, quarterId, lesson, null);
 
   Future<List<MediaItem>> _media(
     String kind,
@@ -307,7 +328,11 @@ class SabbathSchoolClient {
       final base = '$language/$quarterId/${_lessonDir(lesson)}';
       final exact = day == null ? base : '$base/${_lessonDir(day)}';
       items = items
-          .where((i) => i.target == exact || (day == null && i.target.startsWith('$base/')))
+          .where(
+            (i) =>
+                i.target == exact ||
+                (day == null && i.target.startsWith('$base/')),
+          )
           .toList();
     }
     return items;
@@ -322,8 +347,11 @@ class SabbathSchoolClient {
       Uri.https('raw.githubusercontent.com', '/$owner/$repo/$branch/$repoPath');
 
   /// Contents-API URL for a path relative to the repository root.
-  Uri apiUri(String repoPath) =>
-      Uri.https('api.github.com', '/repos/$owner/$repo/contents/$repoPath', {'ref': branch});
+  Uri apiUri(String repoPath) => Uri.https(
+    'api.github.com',
+    '/repos/$owner/$repo/contents/$repoPath',
+    {'ref': branch},
+  );
 
   /// Drops all cached entries (in-memory and any provided persistent store).
   Future<void> clearCache() => _cache.clear();
@@ -346,7 +374,8 @@ class SabbathSchoolClient {
     final decoded = jsonDecode(body) as Map<String, dynamic>;
     return {
       for (final entry in (decoded['languages'] as List).cast<Map>())
-        entry['code'] as String: entry['name'] as String? ?? (entry['code'] as String),
+        entry['code'] as String:
+            entry['name'] as String? ?? (entry['code'] as String),
     };
   }
 
@@ -359,7 +388,9 @@ class SabbathSchoolClient {
   }
 
   Quarter _quarterFromIndex(String language, Map entry) {
-    final lessons = [for (final l in entry['lessons'] as List) (l as Map)['number'] as int];
+    final lessons = [
+      for (final l in entry['lessons'] as List) (l as Map)['number'] as int,
+    ];
     return Quarter(
       language: language,
       id: entry['id'] as String,
@@ -373,13 +404,17 @@ class SabbathSchoolClient {
       splash: entry['splash'] == true,
       credits: [
         for (final c in (entry['credits'] as List? ?? const []))
-          Credit(name: (c as Map)['name'] as String, value: c['value'] as String),
+          Credit(
+            name: (c as Map)['name'] as String,
+            value: c['value'] as String,
+          ),
       ],
       lessonNumbers: lessons,
     );
   }
 
-  Lesson _lessonFromIndex(String language, String quarterId, Map entry) => Lesson(
+  Lesson _lessonFromIndex(String language, String quarterId, Map entry) =>
+      Lesson(
         language: language,
         quarterId: quarterId,
         number: entry['number'] as int,
@@ -389,17 +424,19 @@ class SabbathSchoolClient {
       );
 
   /// Fallback (no index): list lesson dirs via API, fetch each info.yml raw.
-  Future<List<Lesson>> _lessonsViaFallback(String language, String quarterId) async {
+  Future<List<Lesson>> _lessonsViaFallback(
+    String language,
+    String quarterId,
+  ) async {
     final lessonDirs = await _listDirs('src/$language/$quarterId');
-    final numbers = lessonDirs
-        .map((e) => int.tryParse(e))
-        .whereType<int>()
-        .where((n) => n >= 1 && n <= 13)
-        .toList()
-      ..sort();
-    return [
-      for (final n in numbers) await lesson(language, quarterId, n),
-    ];
+    final numbers =
+        lessonDirs
+            .map((e) => int.tryParse(e))
+            .whereType<int>()
+            .where((n) => n >= 1 && n <= 13)
+            .toList()
+          ..sort();
+    return [for (final n in numbers) await lesson(language, quarterId, n)];
   }
 
   /// Lists child directories of a repository path via the Contents API.
@@ -428,7 +465,10 @@ class SabbathSchoolClient {
     return response;
   }
 
-  Future<Object?> _tryRawYaml(String contentPath, {required Duration ttl}) async {
+  Future<Object?> _tryRawYaml(
+    String contentPath, {
+    required Duration ttl,
+  }) async {
     final text = await _tryRawText(contentPath, ttl: ttl);
     if (text == null) return null;
     return loadYaml(text);
@@ -462,7 +502,8 @@ class SabbathSchoolClient {
 
     final headers = <String, String>{
       if (entry?.etag != null) 'If-None-Match': entry!.etag!,
-      if (entry?.lastModified != null) 'If-Modified-Since': entry!.lastModified!,
+      if (entry?.lastModified != null)
+        'If-Modified-Since': entry!.lastModified!,
     };
     final response = await _httpClient.get(uri, headers: headers);
 

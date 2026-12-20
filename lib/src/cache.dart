@@ -66,12 +66,13 @@ class CacheEntry {
 
   bool isFresh(Duration ttl) => DateTime.now().difference(fetchedAt) < ttl;
 
-  CacheEntry touched() => CacheEntry._(body, etag, lastModified, DateTime.now());
+  CacheEntry touched() =>
+      CacheEntry._(body, etag, lastModified, DateTime.now());
 
   String toJson() => jsonEncode({
-        'body': body,
-        if (etag != null) 'etag': etag,
-        if (lastModified != null) 'lastModified': lastModified,
-        'fetchedAt': fetchedAt.millisecondsSinceEpoch,
-      });
+    'body': body,
+    if (etag != null) 'etag': etag,
+    if (lastModified != null) 'lastModified': lastModified,
+    'fetchedAt': fetchedAt.millisecondsSinceEpoch,
+  });
 }
