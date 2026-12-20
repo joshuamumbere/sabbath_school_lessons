@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.2.2
+
+- lib/sabbath_school_lessons.dart doesn't match the Dart formatter.
+- lib/src/cache.dart doesn't match the Dart formatter.
+
 ## 0.2.1
 
 - Comprehensive README: installation, usage guide, configuration, API
