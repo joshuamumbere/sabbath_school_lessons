@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.2.4
+
+- Cumulative update on dart formatting for the clients and parsers files
+
 ## 0.2.3
 
 - Statements in an if should be enclosed in a block.
