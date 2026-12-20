@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.2.3
+
+- Statements in an if should be enclosed in a block.
+
 ## 0.2.2
 
 - lib/sabbath_school_lessons.dart doesn't match the Dart formatter.
