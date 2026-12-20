@@ -187,8 +187,9 @@ class SabbathSchoolClient {
               (l) => l['number'] == lessonNumber,
               orElse: () => const {},
             );
-        if (lessonEntry.isNotEmpty)
+        if (lessonEntry.isNotEmpty){
           return _lessonFromIndex(language, quarterId, lessonEntry);
+        }
       }
     }
     final yaml = await _rawYaml(

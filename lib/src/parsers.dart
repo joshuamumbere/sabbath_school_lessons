@@ -135,10 +135,13 @@ DayContent parseDayMarkdown(
       final frontMatter = trimmed.substring(3, end);
       for (final line in frontMatter.split('\n')) {
         final titleMatch = RegExp(r'^title:\s*(.+)$').firstMatch(line.trim());
-        if (titleMatch != null)
+        if (titleMatch != null){
           title = titleMatch.group(1)!.trim().replaceAll('"', '');
+        }
         final dateMatch = RegExp(r'^date:\s*(.+)$').firstMatch(line.trim());
-        if (dateMatch != null) date = parseDate(dateMatch.group(1));
+        if (dateMatch != null){
+          date = parseDate(dateMatch.group(1));
+        }
       }
       body = trimmed.substring(end + 4).trim();
     }
@@ -156,18 +159,24 @@ DayContent parseDayMarkdown(
 }
 
 Map<Object?, Object?> _asMap(Object? node) {
-  if (node is YamlMap) return node;
+  if (node is YamlMap){
+    return node;
+  }
   return node is Map ? node : {};
 }
 
 List<Object?> _asList(Object? node) {
-  if (node is YamlList) return node;
+  if (node is YamlList){
+    return node;
+  }
   return node is List ? node : [];
 }
 
 String _str(Object? value) => value == null ? '' : value.toString();
 
 String? _optionalStr(Object? value) {
-  if (value is! String || value.isEmpty) return null;
+  if (value is! String || value.isEmpty){
+    return null;
+  }
   return value;
 }
